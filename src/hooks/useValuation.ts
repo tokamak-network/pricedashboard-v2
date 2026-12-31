@@ -1,70 +1,26 @@
-import { useState, useEffect } from 'react';
-import { Link } from '@chakra-ui/react'
-import { 
-  getTotalSupply, 
-  getCirculateSupply,
-  getCirculationSupply,
-  getTVL,
-  getSupply
-} from '@/api'
-import { useTONPrice } from './useTONPrice';
-
-type SupplyValueProps = {
-  content: string;
-  tooltip: string;
-  tooltip2?: string;
-  value: string | number;
-  link?: string
-  type?: string
-  span?: string
-  types? : string
-}
+import { useSupplyData } from './useSupplyData'
+import { useTONPrice } from './useTONPrice'
+import { isNum } from '@/utils/format'
 
 export function useValuation () {
+  const { tonPriceUSD } = useTONPrice();
+  const { data: supply } = useSupplyData();
+  const mul = (amount?: number) =>
+    isNum(amount) && isNum(tonPriceUSD) ? amount * tonPriceUSD : undefined
 
-  const [valuationContent, setValuationContent] = useState<SupplyValueProps[]>([
+  const valuationContent = [
     {
       content: "Market Cap",
-      tooltip: "",
-      value: "",
-      link: "",
-      type: 'usd'
+      tooltip: "Market Cap = Circulating Supply * Price Per TON. The price is real-time, while the circulating supply is as of the date shown below.",
+      value: mul(supply?.circulating),
+      type: 'usd',
     },
     {
-      content: "FDV",
-      tooltip: "",
-      value: "",
-      link: "",
-      type: "usd"
+      content: "Fully Diluted Valuation",
+      tooltip: "Fully Diluted Valuation = Total Supply * Price per TON. The price is real-time, while the total supply is as of the date shown below.",
+      value: mul(supply?.total),
+      type: 'usd',
     },
-  ])
-  const { tonPriceUSD } = useTONPrice();
-
-  useEffect(() => {
-    async function fetch() {
-      const totalSupply = await getTotalSupply();
-      const circulatedSupply = await getCirculateSupply();
-
-      setValuationContent([
-        {
-          content: "Market Cap",
-          tooltip: "Market Cap = Circulating Supply * Price Per TON",
-          value: +circulatedSupply * tonPriceUSD,
-          link: "",
-          type: 'usd'
-        },
-        {
-          content: "Fully Diluted Valuation",
-          tooltip: "Fully Diluted Valuation = Total Supply * Price per TON",
-          value: +totalSupply * tonPriceUSD,
-          link: "",
-          type: "usd"
-        },
-      ])
-    }
-    fetch()
-  }, [tonPriceUSD])
-  return { 
-    valuationContent
-  };
+  ]
+  return { valuationContent, supplyUpdatedAt: supply?.updatedAt };
 }

@@ -5,7 +5,7 @@ import BottomContent from "./BottomContent";
 import TopContent from "./TopContent";
 
 export default function Price () {
-  const { tonPriceKRW, tonPriceUSD, highPrice, lowPrice, openingPrice, closingPrice, krwPrice } = useTONPrice();
+  const { tonPriceKRW, tonPriceUSD, openingPrice, openingPriceUSD, closingPrice, closingPriceUSD } = useTONPrice();
   const [isMobile] = useMediaQuery("(max-width: 920px)");
  
   return (
@@ -14,19 +14,18 @@ export default function Price () {
         <TopContent 
           krw={tonPriceKRW}
           usd={tonPriceUSD}
-          type={'ton'}
         />
       </Flex>
       <Flex flexDir={isMobile ? 'column' : 'row'} justifyContent={'space-between'} w={'100%'}>
         <BottomContent 
           title={'24H OPENING PRICE'}
           krw={openingPrice}
-          usd={openingPrice * krwPrice}
+          usd={openingPriceUSD}
         />
         <BottomContent 
           title={'24H CLOSING PRICE'}
           krw={closingPrice}
-          usd={closingPrice * krwPrice}
+          usd={closingPriceUSD}
         />
       </Flex>
     </Flex>

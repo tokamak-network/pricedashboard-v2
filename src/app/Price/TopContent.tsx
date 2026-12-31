@@ -1,19 +1,19 @@
 import { Flex, Text, useMediaQuery } from "@chakra-ui/react"
 import Image from "next/image";
 import TON_LOGO from '@/assets/ton-logo.svg'
-import TOS_LOGO from '@/assets/tos-logo.svg'
 import '@fontsource/poppins';
 import { useValuation } from "@/hooks/useValuation";
 import SupplyTopContent from "../Supply/components/TopContent";
+import { fmt, fmtDate } from "@/utils/format";
 
 function TopContent (props: {
-  krw: string | number,
-  usd: string | number
-  type: string
+  krw?: number,
+  usd?: number
 }) {
-  const { krw, usd, type } = props
+  const { krw, usd } = props
+  const type = 'ton'
   const [isMobile] = useMediaQuery("(max-width: 920px)");
-  const { valuationContent } = useValuation();
+  const { valuationContent, supplyUpdatedAt } = useValuation();
 
   return (
     <Flex
@@ -53,7 +53,7 @@ function TopContent (props: {
             border={type === 'ton' ? '0.5px solid #DCDCDC' : '2px solid #DCDCDC'}
           >
             <Image 
-              src={type === 'ton' ? TON_LOGO : TOS_LOGO} 
+              src={TON_LOGO} 
               alt={""} 
               width={isMobile ? 
                 type === 'ton' ? 50 : 35 : 
@@ -62,32 +62,35 @@ function TopContent (props: {
             />
           </Flex>
           <Flex ml={isMobile ? '8px' : '18px'} fontFamily={'Poppins, sans-serif'}>
-            {type === 'ton' ? 'TON Price' : 'TOS Price'}
+            TON Price
           </Flex>
         </Flex>
         <Flex flexDir={'column'} alignItems={'end'} mr={'27px'}>
           <Flex>
-            ${usd.toLocaleString(undefined, {maximumFractionDigits:2})} USD
+            {fmt(usd, 4) === '-' ? '-' : `$${fmt(usd, 4)} USD`}
           </Flex>
           <Flex
             fontSize={isMobile? '16px' : '18px'}
             fontWeight={300}
             mt={'6px'}
           >
-            ({krw.toLocaleString(undefined, {maximumFractionDigits:0})} KRW)
+            {fmt(krw, 0) === '-' ? '-' : `(${fmt(krw, 0)} KRW)`}
           </Flex>
         </Flex>
       </Flex>
-      <Flex flexDir={'column'} mb={'20px'}>
+      <Flex flexDir={'column'} mb={'16px'}>
         {
           valuationContent.map((content: any, index: number) => {
             return (
-              <Flex mt={'10px'} flexDir={'column'}>
-                <SupplyTopContent {...content} mb={'8px'} key={index} />
+              <Flex mt={'10px'} flexDir={'column'} key={index}>
+                <SupplyTopContent {...content} mb={'8px'} />
               </Flex>
             )
           })
         }
+        <Flex fontSize={'11px'} fontWeight={300} px={'15px'} mt={'4px'}>
+          Supply data as of {fmtDate(supplyUpdatedAt)}
+        </Flex>
 
       </Flex>
     </Flex>

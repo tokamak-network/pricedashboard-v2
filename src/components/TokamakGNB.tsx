@@ -54,23 +54,6 @@ function TokamakGNB() {
         title={'Tokamak Network'}
         w={'158px'}
         url={'https://tokamak.network/#/'}></Menu>
-      <Menu
-        title={'L2 Mainnet'}
-        w={'112px'}
-        url={'https://titan.tokamak.network'}></Menu>
-      <Menu
-        title={'Bridge & Swap'}
-        w={'136px'}
-        url={'https://bridge.tokamak.network/#/'}></Menu>
-      <Menu
-        title={'Staking'}
-        activetab={'true'}
-        w={'90px'}
-        url={'https://simple.staking.tokamak.network/'}></Menu>
-      <Menu
-        title={'DAO'}
-        w={'68px'}
-        url={'https://dao.tokamak.network/#/'}></Menu>
       
     </Flex>
   );

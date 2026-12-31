@@ -1,11 +1,11 @@
 import { Flex, Text, useMediaQuery } from "@chakra-ui/react";
 import '@fontsource/poppins';
-import { commafyWithUndefined } from '../../utils/commify';
+import { fmt } from '../../utils/format';
 
 function BottomContent (props: { 
   title: string,
-  krw: number,
-  usd: number | string,
+  krw?: number,
+  usd?: number,
 }) {
   const { title, krw, usd } = props;
   const [isMobile] = useMediaQuery("(max-width: 920px)");
@@ -47,12 +47,12 @@ function BottomContent (props: {
           mb={'10px'}
           fontWeight={'bold'}
         >
-          ${usd.toLocaleString(undefined, {maximumFractionDigits: 2})} USD
+          {fmt(usd, 4) === '-' ? '-' : `$${fmt(usd, 4)} USD`}
         </Flex>
         <Flex
           fontWeight={300}
         >
-          ({commafyWithUndefined(krw, 0)} KRW)
+          {fmt(krw, 0) === '-' ? '-' : `(${fmt(krw, 0)} KRW)`}
         </Flex>
       </Flex>
     </Flex>

@@ -1,85 +1,58 @@
-import { API } from "@/constants";
-import axios from "axios";
-import { formatUnits } from "ethers";
+// 모든 데이터는 브라우저에서 CORS를 허용하는 공개 주소에서 직접 읽는다. 키/프록시 없음.
+const UPBIT_TICKER = "https://api.upbit.com/v1/ticker?markets=KRW-TOKAMAK";
+const FX_URL = "https://api.frankfurter.dev/v1/latest?base=KRW&symbols=USD";
+export const SUPPLY_URL =
+  "https://tokamak-network.github.io/TON-total-supply/api/v1/supply.json";
 
-function createInstatnceCandidate() {
-  return axios.create({
-    baseURL: API,
-  });
+async function getJson(url: string) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return res.json();
 }
 
-const api = createInstatnceCandidate();
-
-export async function getTotalSupply() {
-  return (await api.get("/totalsupply"))?.data ?? "";
+function toNumber(v: unknown): number | undefined {
+  const n = typeof v === "string" ? parseFloat(v) : (v as number);
+  return typeof n === "number" && Number.isFinite(n) ? n : undefined;
 }
 
-export async function getCirculateSupply() {
-  return (await api.get("/circulatedcoins"))?.data ?? "";
+export type UpbitTicker = {
+  tradePrice?: number;
+  openingPrice?: number;
+};
+
+// 업비트 요청은 이 한 곳에서만 보낸다(현재가·시가를 한 번에).
+export async function getTONPrice(): Promise<UpbitTicker> {
+  const data = await getJson(UPBIT_TICKER);
+  const t = data?.[0];
+  if (!t) throw new Error("upbit: empty response");
+  return {
+    tradePrice: toNumber(t.trade_price),
+    openingPrice: toNumber(t.opening_price),
+  };
 }
 
-export async function getTotalStaked() {
-  const subgraphURL = process.env.NEXT_PUBLIC_SUBGRAPH;
-  const query = `
-  {
-  factories(first: 5) {
-    id
-    totalStaked
-    totalPendingWithdrawal
-    numOfCandidate
-  }
-}
-`;
-
-  const response = await fetch(subgraphURL ? subgraphURL : '', {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ query }),
-  });
-
-  const data = await response.json();
-  const stakeTotal = data?.data?.factories[0].totalStaked;
-  const totalStake = parseFloat(stakeTotal) / Math.pow(10, 27);
-  return totalStake;
-  // return (await api.get("/staking/current"))?.data;
+// 1 KRW 가 몇 USD 인지
+export async function getUSDInfo(): Promise<number> {
+  const data = await getJson(FX_URL);
+  const rate = toNumber(data?.rates?.USD);
+  if (rate === undefined) throw new Error("fx: no USD rate");
+  return rate;
 }
 
-export async function getTosPrice() {
-  return (await api.get("/tosprice"))?.data;
-}
+export type SupplyData = {
+  updatedAt?: string;
+  total?: number;
+  circulating?: number;
+  circulatingUpbit?: number;
+};
 
-export async function getCirculationSupply() {
-  return (await api.get("/circulationSupply"))?.data;
-}
-
-export async function getSupply() {
-  return (await api.get("/supply"))?.data;
-}
-
-export async function getTVL() {
-  return (await api.get("/tvl"))?.data?.tvl;
-}
-
-export async function getStakedData() {
-  const res = await axios.get(
-    "https://tonstarterapi.tokamak.network/v1/stakecontracts?chainId=1"
-  );
-  const stakeList = res.data.datas;
-  let total = 0;
-  total = Number(formatUnits(stakeList[0].totalStakedAmountString, 18));
-  return total;
-}
-
-export async function getTONPrice() {
-  const res = await axios.get(
-    "https://api.upbit.com/v1/ticker?markets=KRW-tokamak"
-  );
-  return res.data[0];
-}
-
-export async function getUSDInfo() {
-  const res = await axios.get("https://api.frankfurter.app/latest?from=KRW");
-  return res.data.rates.USD;
+export async function getSupplyData(): Promise<SupplyData> {
+  const data = await getJson(SUPPLY_URL);
+  const s = data?.supply ?? {};
+  return {
+    updatedAt: typeof data?.updated_at === "string" ? data.updated_at : undefined,
+    total: toNumber(s.total?.result),
+    circulating: toNumber(s.circulating?.result),
+    circulatingUpbit: toNumber(s["circulating-upbit"]?.result),
+  };
 }

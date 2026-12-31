@@ -1,33 +1,19 @@
-import { Flex, Link } from "@chakra-ui/layout";
-import TopSection from "./TopSection";
-import BottomSection from "./BottomSection";
+import { Flex } from "@chakra-ui/layout";
 import { useMediaQuery } from "@chakra-ui/react";
+import TopSection from "./TopSection";
 
 export default function Supply () {
   const [isMobile] = useMediaQuery("(max-width: 920px)");
 
   return (
-    <Flex 
-      flexDir={'column'} 
-      w={isMobile ? '100%' : '920px'} 
-      justifyContent={'center'} 
+    <Flex
+      flexDir={'column'}
+      w={isMobile ? '100%' : '920px'}
+      justifyContent={'center'}
       alignItems={'center'}
-      // h={isMobile ? '100%' : '' }
-      // mb={isMobile ? '20px' : ''}
+      mb={isMobile ? '40px' : ''}
     >
-      <Flex 
-        flexDir={isMobile ? 'column' :'row'} 
-        justifyContent={'space-between'} 
-        minW={isMobile ? '330px' :'920px'}
-      >
-        <TopSection 
-          type={'supply'}
-        />
-        <TopSection 
-          type={'burnt'}
-        />
-      </Flex>
-      <BottomSection />
+      <TopSection />
     </Flex>
   )
 }
