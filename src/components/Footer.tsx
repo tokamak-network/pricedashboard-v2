@@ -3,14 +3,10 @@ import { Flex, SimpleGrid, Link, useMediaQuery, Text } from "@chakra-ui/react";
 export default function Footer() {
   const [isMobile] = useMediaQuery("(max-width: 920px)");
   const contentHeader = [
-    'About', 'Mainnet', 'L2 On-Demand', 'Ecosystem', 'Developers', 'Community'
+    'About', 'L2 On-Demand', 'Developers', 'Community'
   ]
   const footerContent = {
     About: [
-      {
-        title: 'Team',
-        link: 'https://tokamak.network/about'
-      },
       {
         title: 'Careers',
         link: 'https://tokamak.notion.site/TOKAMAK-NETWORK-CAREERS-5d338cfbb1a94eb8b8b8ecd81754e626'
@@ -18,12 +14,6 @@ export default function Footer() {
       {
         title: 'Partners',
         link: 'http://tokamak.network/#partners'
-      },
-    ],
-    Mainnet: [
-      {
-        title: 'Titan',
-        link: 'http://titan.tokamak.network/'
       },
     ],
     'L2 On-Demand' : [
@@ -37,25 +27,6 @@ export default function Footer() {
         link: 'http://tokamak.network/#layer2',
         span: 'ZK+'
       },
-    ],
-    'Ecosystem' : [
-      {
-        title: 'Bridge & Swap',
-        link: 'https://bridge.tokamak.network/#/'
-      },
-      {
-        title: 'Staking',
-        link: 'https://simple.staking.tokamak.network/staking'
-      },
-      {
-        title: 'DAO',
-        link: 'https://dao.tokamak.network/#/'
-      },
-      
-      {
-        title: 'Block Explorer',
-        link: 'https://explorer.titan.tokamak.network/'
-      }
     ],
     'Developers': [
       {

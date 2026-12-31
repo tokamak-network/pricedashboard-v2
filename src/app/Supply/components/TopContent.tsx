@@ -5,13 +5,13 @@ import LINK_ICON from '@/assets/foreign.svg'
 import PREV from '@/assets/pagenate-prev-arrow-icon-inactive_1.svg';
 import Link from "next/link";
 import BasicTooltip from "@/components/Tooltip";
-import { commafyWithUndefined } from '../../../utils/commify';
+import { fmt, isNum } from '../../../utils/format';
 
 function SupplyTopContent (props: {
   content: string,
   tooltip: string,
   tooltip2?: string,
-  value: string | number
+  value?: string | number
   link?: string
   type?: string
   span?: string
@@ -68,9 +68,9 @@ function SupplyTopContent (props: {
         fontWeight={600}
         alignItems={'center'}
       >
-        {type ? '$' :''}
-        {value ? commafyWithUndefined(value, 0) : '0'}
-        {!type ? <Text ml={'3px'}>TON</Text> : ''}
+        {type && isNum(value) ? '$' : ''}
+        {fmt(value, 0)}
+        {!type && isNum(value) ? <Text ml={'3px'}>TON</Text> : ''}
         {
           link ? (
             <Flex ml={'4px'}>
